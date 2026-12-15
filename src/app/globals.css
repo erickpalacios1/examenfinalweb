@@ -78,7 +78,7 @@ main.shell { min-height: calc(100vh - 158px); padding-bottom: 38px; }
 .pack-photo { position: relative; aspect-ratio: 3 / 2; margin-top: 8px; overflow: hidden; border: 1px solid #f8f6ff46; border-radius: 8px; background: #17171b; }
 .pack-photo img { object-fit: cover; }
 .pack-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 1px 2px #ffffff3d, inset 0 -2px 8px #0008; border-radius: inherit; }
-.car-art { width: 100%; height: auto; display: block; }
+.pack-photo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .card-copy { padding: 10px 5px 2px; }
 .card-meta { display: flex; justify-content: space-between; font: 700 10px var(--mono); text-transform: uppercase; color: var(--accent); }
 .card-meta span + span { color: var(--muted); }
@@ -106,8 +106,7 @@ main.shell { min-height: calc(100vh - 158px); padding-bottom: 38px; }
 .garage-list button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 5px; margin-bottom: 6px; padding: 9px; background: #23232d; border: 1px solid #343440; border-radius: 6px; text-align: left; }
 .garage-list button[aria-pressed="true"] { color: var(--orange); border-color: #824624; }
 .garage-feature h2, .detail-copy h2 { font-size: clamp(24px, 4vw, 46px); line-height: 1.03; margin-top: 7px; }
-.garage-art { display: grid; place-items: center; margin-top: 16px; border-radius: 9px; background: repeating-linear-gradient(-39deg, transparent 0 20px, #ffffff0a 20px 21px), radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--accent) 40%, #201f25), #17171c 67%); border: 1px solid var(--line); }
-.garage-art .car-art { max-width: 550px; }
+.garage-art { width: min(100%, 660px); margin: 16px auto 0; }
 .garage-options { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; align-items: center; margin: 17px 0; }
 .garage-options h3 { font-size: 14px; margin-bottom: 8px; }
 .swatches { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -124,7 +123,7 @@ main.shell { min-height: calc(100vh - 158px); padding-bottom: 38px; }
 .detail-dialog::backdrop { background: #08080bd6; backdrop-filter: blur(5px); }
 .detail-inner { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 36px); align-items: center; padding: 46px 24px 24px; animation: arrive .2s ease-out both; }
 .blister-inspect { padding: 11px; }
-.blister-inspect .pack-photo img { object-fit: contain; transform: perspective(560px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.015); transition: transform .17s ease-out; }
+.blister-inspect .pack-photo :is(img, canvas) { object-fit: contain; transform: perspective(560px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.015); transition: transform .17s ease-out; }
 .blister-inspect .pack-top, .blister-inspect .pack-bottom { font-size: 11px; }
 @keyframes arrive { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 .detail-copy { display: grid; gap: 11px; }

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Car } from "@/game/cars";
 import { formatTime, rewardFor, type RaceResult } from "@/game/progress";
-import { drawDesk, drawDriver, height, laps, newRace, stepRace, width, type Input } from "@/game/race";
+import { drawDesk, drawDriver, height, laps, newRace, startingPlace, stepRace, width, type Input } from "@/game/race";
 import { Icon } from "./Icon";
 
 const keys: Record<string, Input> = {
@@ -14,7 +14,7 @@ export function Racing({ car, color, onFinish, onGarage }: { car: Car; color: st
   const [attempt, setAttempt] = useState(0);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<RaceResult | null>(null);
-  const [hud, setHud] = useState({ time: 0, lap: 1, place: 1, countdown: 0 });
+  const [hud, setHud] = useState({ time: 0, lap: 1, place: startingPlace, countdown: 0 });
   const canvas = useRef<HTMLCanvasElement>(null);
   const touch = useRef(new Set<Input>());
   const finishRef = useRef(onFinish);
@@ -85,7 +85,7 @@ export function Racing({ car, color, onFinish, onGarage }: { car: Car; color: st
   }, [attempt, car, color, running]);
 
   function start() {
-    setHud({ time: 0, lap: 1, place: 1, countdown: 3 });
+    setHud({ time: 0, lap: 1, place: startingPlace, countdown: 3 });
     setResult(null);
     setAttempt((current) => current + 1);
     setRunning(true);
@@ -102,7 +102,7 @@ export function Racing({ car, color, onFinish, onGarage }: { car: Car; color: st
       {!running && <div className="race-overlay"><div>
         <div className="eyebrow"><span /> AUTO ACTIVO</div>
         <h2>{car.name}</h2>
-        <p>Sigue el circuito hacia la derecha desde la salida.</p>
+        <p>Sal hacia la derecha. Frena en las curvas y esquiva los borradores.</p>
         <div className="hero-actions">
           <button className="button primary" onClick={start}><Icon name="flag" size={17} /> Iniciar carrera</button>
           <button className="button secondary" onClick={onGarage}>Cambiar auto</button>

@@ -3,7 +3,6 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties }
 import { cars, categories, categoryColors, paint, rarityColors, serial, type Car, type Category } from "@/game/cars";
 import { formatTime, initialProgress, purchase, readProgress, recordRace, storageKey, type RaceResult } from "@/game/progress";
 import { Blister, CarStats } from "@/components/Blister";
-import { CarArt } from "@/components/CarArt";
 import { Icon } from "@/components/Icon";
 import { Racing } from "@/components/Racing";
 
@@ -150,7 +149,7 @@ function Game({ preview = false }: { preview?: boolean }) {
             <section className="panel garage-feature" style={{ "--accent": categoryColors[selected.category] } as CSSProperties}>
               <div className="eyebrow"><span /> AUTO ACTIVO / {selected.category}</div>
               <h2>{selected.name}</h2>
-              <div className="garage-art"><CarArt car={selected} color={colorOf(selected)} /></div>
+              <div className="garage-art"><Blister car={selected} inspect paintColor={progress.colors[selected.id]} /></div>
               <div className="garage-options">
                 <div><h3>Pintura</h3><div className="swatches">
                   <button aria-label="Color original" title="Color original" aria-pressed={!progress.colors[selected.id]} style={{ "--paint": selected.color } as CSSProperties} onClick={() => setProgress((current) => {
@@ -168,7 +167,7 @@ function Game({ preview = false }: { preview?: boolean }) {
         </>}
 
         {section === "Arcade Racing" && <>
-          <PageHeading label="CIRCUITO 01 / ESCRITORIO" title="ARCADE RACING" text="Tres vueltas en el escritorio contra dos rivales." />
+          <PageHeading label="CIRCUITO 01 / ESCRITORIO" title="ARCADE RACING" text="Remonta desde el último puesto y esquiva los obstáculos en tres vueltas." />
           <Racing car={selected} color={colorOf(selected)} onFinish={finish} onGarage={() => navigate("My Garage")} />
         </>}
 

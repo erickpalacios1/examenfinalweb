@@ -4,8 +4,9 @@ import type { RaceResult } from "./progress";
 export const width = 960;
 export const height = 540;
 export const laps = 3;
+export const startingPlace = 3;
 const radius = 157;
-const halfTrack = 58;
+const halfTrack = 52;
 const straight = 500;
 const arc = Math.PI * radius;
 export const trackLength = 2 * (straight + arc);
@@ -49,16 +50,18 @@ function project({ x, y }: Point) {
 }
 
 export const obstacles = [
-  { x: 486, y: 381, radius: 11 },
-  { x: 640, y: 68, radius: 10 },
-  { x: 120, y: 293, radius: 11 },
+  { ...atDistance(225, 7), radius: 13 },
+  { ...atDistance(540, -7), radius: 12 },
+  { ...atDistance(1035, 7), radius: 13 },
+  { ...atDistance(1435, -7), radius: 13 },
+  { ...atDistance(1730, 7), radius: 12 },
 ];
 
 export function newRace(color: string): Race {
   const driver = (distance: number, lane: number, color: string): Driver => ({ ...atDistance(distance, lane), distance, color, speed: 0 });
   return {
-    player: driver(0, 0, color), rivals: [driver(-29, -24, "#5ad8f3"), driver(-56, 24, "#bf8aff")],
-    time: -3, place: 1, lap: 1, lapStart: 0, bestLap: Infinity, result: null, hit: 0,
+    player: driver(-72, 0, color), rivals: [driver(-15, -33, "#5ad8f3"), driver(-42, 33, "#bf8aff")],
+    time: -3, place: startingPlace, lap: 1, lapStart: 0, bestLap: Infinity, result: null, hit: 0,
   };
 }
 
@@ -77,17 +80,20 @@ export function stepRace(race: Race, car: Car, input: ReadonlySet<Input>, dt: nu
   else p.speed *= Math.pow(0.27, dt);
   if (Math.abs(p.speed) < 0.7) p.speed = 0;
   const steer = Number(input.has("right")) - Number(input.has("left"));
-  p.angle += steer * 2.85 * Math.sign(p.speed) * Math.min(1, Math.abs(p.speed) / 57) * dt;
+  const speedRatio = Math.abs(p.speed) / maximum;
+  const turnRate = 2.85 - speedRatio * 0.62;
+  p.angle += steer * turnRate * Math.sign(p.speed) * Math.min(1, Math.abs(p.speed) / 57) * dt;
 
   const proposal = { x: p.x + Math.cos(p.angle) * p.speed * dt, y: p.y + Math.sin(p.angle) * p.speed * dt };
   const nearest = project(proposal);
-  const collision = obstacles.some((obstacle) => Math.hypot(proposal.x - obstacle.x, proposal.y - obstacle.y) < obstacle.radius + 10);
   const oldProjection = project(p);
-  const oldObstacle = obstacles.find((obstacle) => Math.hypot(p.x - obstacle.x, p.y - obstacle.y) < obstacle.radius + 10);
-  const movingAway = oldObstacle && Math.hypot(proposal.x - oldObstacle.x, proposal.y - oldObstacle.y) > Math.hypot(p.x - oldObstacle.x, p.y - oldObstacle.y);
-  if ((nearest.error > halfTrack - 8 && nearest.error >= oldProjection.error) || (collision && !movingAway)) {
+  const collision = obstacles.some((obstacle) => {
+    const nextGap = Math.hypot(proposal.x - obstacle.x, proposal.y - obstacle.y);
+    return nextGap < obstacle.radius + 10 && nextGap <= Math.hypot(p.x - obstacle.x, p.y - obstacle.y);
+  });
+  if ((nearest.error > halfTrack - 8 && nearest.error >= oldProjection.error) || collision) {
     p.speed *= -(0.62 - 0.0045 * car.durability);
-    race.hit = 0.14;
+    race.hit = 0.24;
   } else {
     p.x = proposal.x;
     p.y = proposal.y;
@@ -97,10 +103,15 @@ export function stepRace(race: Race, car: Car, input: ReadonlySet<Input>, dt: nu
 
   for (const [index, rival] of race.rivals.entries()) {
     if (rival.distance >= trackLength * laps) continue;
-    const pace = (index === 0 ? 155 : 145) + Math.sin(rival.distance / 240 + index) * 9;
-    rival.speed = Math.min(pace, rival.speed + 150 * dt);
+    const corner = Math.abs(Math.sin(rival.angle)) > 0.2;
+    const pace = (index === 0 ? 212 : 200) - (corner ? 9 : 0) + Math.sin(rival.distance / 240 + index) * 6;
+    rival.speed = Math.min(pace, rival.speed + 218 * dt);
     rival.distance += rival.speed * dt;
-    Object.assign(rival, atDistance(rival.distance, (index === 0 ? -24 : 24) + Math.sin(rival.distance / 180) * 3));
+    Object.assign(rival, atDistance(rival.distance, (index === 0 ? -33 : 33) + Math.sin(rival.distance / 155) * 2));
+    if (race.hit === 0 && rival.distance < trackLength * laps && Math.hypot(rival.x - p.x, rival.y - p.y) < 22) {
+      p.speed *= 0.25 + car.durability * 0.005;
+      race.hit = 0.32;
+    }
   }
 
   const completed = Math.floor(p.distance / trackLength + 1e-9);
@@ -182,16 +193,21 @@ export function drawDesk(ctx: CanvasRenderingContext2D) {
     ctx.beginPath(); ctx.arc(x, y, r - 6, 0, 7); ctx.fillStyle = "#4b2821"; ctx.fill();
     ctx.beginPath(); ctx.arc(x, y, r - 11, .4, 2.6); ctx.strokeStyle = "#946a48"; ctx.stroke();
   }
-  for (const { x, y, radius: r } of obstacles) {
-    rounded(ctx, x - r, y - 8, r * 2, 16, 3, "#f29191");
-    rounded(ctx, x - 3, y - 8, 7, 16, 1, "#f8b8a9");
+  for (const { x, y, angle, radius: r } of obstacles) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle + 0.35);
+    rounded(ctx, -r + 3, -r + 4, r * 2, r * 2, 4, "#151018af");
+    rounded(ctx, -r, -r, r * 2, r * 2, 4, "#f39585");
+    rounded(ctx, -r, -5, r * 2, 10, 2, "#ffe1b7");
+    ctx.restore();
   }
 
   const start = atDistance(0);
   const square = 8;
-  for (let row = 0; row < 14; row++) for (let col = 0; col < 2; col++) {
+  for (let row = 0; row < 12; row++) for (let col = 0; col < 2; col++) {
     ctx.fillStyle = (row + col) % 2 ? "#eee5d7" : "#1c1920";
-    ctx.fillRect(start.x - square + col * square, start.y - 56 + row * square, square, square);
+    ctx.fillRect(start.x - square + col * square, start.y - 48 + row * square, square, square);
   }
   ctx.fillStyle = "#ede0c595"; ctx.font = "bold 12px monospace";
   ctx.fillText("META →", start.x + 17, start.y + 46);

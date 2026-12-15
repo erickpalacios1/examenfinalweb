@@ -2,8 +2,9 @@ import Image from "next/image";
 import type { CSSProperties, PointerEvent } from "react";
 import { categoryColors, rarityColors, serial, type Car } from "@/game/cars";
 import { Icon } from "./Icon";
+import { GaragePaint } from "./GaragePaint";
 
-export function Blister({ car, locked = false, inspect = false }: { car: Car; locked?: boolean; inspect?: boolean }) {
+export function Blister({ car, locked = false, inspect = false, paintColor }: { car: Car; locked?: boolean; inspect?: boolean; paintColor?: string }) {
   function tilt(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const { currentTarget, clientX, clientY } = event;
@@ -36,6 +37,7 @@ export function Blister({ car, locked = false, inspect = false }: { car: Car; lo
           loading={inspect ? "eager" : "lazy"}
           unoptimized
         />
+        {paintColor && <GaragePaint key={car.id + paintColor} car={car} color={paintColor} />}
       </div>
       <div className="pack-bottom"><span>{car.name}</span><span style={{ color: rarityColors[car.rarity] }}>● {car.rarity}</span></div>
     </div>
