@@ -123,7 +123,7 @@ function Game({ preview = false }: { preview?: boolean }) {
                 const owned = progress.owned.includes(car.id);
                 return <article className="car-card" key={car.id} style={{ "--accent": categoryColors[car.category] } as CSSProperties}>
                   <button className="card-open" onClick={() => setDetail(car)} aria-label={`Examinar ${car.name}`}>
-                    <Blister car={car} color={colorOf(car)} locked={!owned} />
+                    <Blister car={car} locked={!owned} />
                     <div className="card-copy">
                       <div className="card-meta"><span>{car.category}</span><span>#{serial(car.id)}</span></div>
                       <h3>{car.name}</h3>
@@ -190,7 +190,7 @@ function Game({ preview = false }: { preview?: boolean }) {
       {detail && <dialog className="detail-dialog" ref={dialog} onCancel={closeDetail} onClick={(event) => { if (event.target === event.currentTarget) closeDetail(); }} aria-labelledby="detail-title">
         <div className="detail-inner" style={{ "--accent": categoryColors[detail.category] } as CSSProperties}>
           <button className="icon-button dialog-close" onClick={closeDetail} aria-label="Cerrar"><Icon name="close" /></button>
-          <Blister car={detail} color={colorOf(detail)} locked={!progress.owned.includes(detail.id)} />
+          <Blister car={detail} inspect />
           <div className="detail-copy">
             <div className="eyebrow"><span /> #{serial(detail.id)} / {detail.category}</div>
             <h2 id="detail-title">{detail.name}</h2>
